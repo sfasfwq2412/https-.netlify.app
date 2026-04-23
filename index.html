@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ExplosiveWaveforms9366</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- АВТОРИЗАЦИЯ -->
+<div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+        <h2>💥 ExplosiveWaveforms9366</h2>
+        <input type="text" id="loginInput" placeholder="Логин">
+        <input type="password" id="passwordInput" placeholder="Пароль">
+        <button id="loginBtn">🔐 Войти</button>
+        <div class="auth-divider">— или —</div>
+        <input type="text" id="regLogin" placeholder="Новый логин">
+        <input type="text" id="regName" placeholder="Ваше имя">
+        <input type="password" id="regPassword" placeholder="Новый пароль">
+        <button id="registerBtn">📝 Зарегистрироваться</button>
+        <div id="authMessage"></div>
+    </div>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div id="app" class="app-container">
+    <div class="header">
+        <div class="logo">💥 ExplosiveWaveforms9366</div>
+        <div class="stats-bar">
+            <div class="stat-item">🕊️ <span id="flyStatus">Летать: Выкл</span></div>
+            <div class="stat-item">📞 <span id="callStatus">Звонок: Готов</span></div>
+            <button class="fly-toggle" id="flyToggleBtn">🕊️ Летать</button>
+            <button class="call-btn" id="globalCallBtn">📞 Позвонить</button>
+            <div class="logout-btn" id="logoutBtn">🚪 Выйти</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Левый сайдбар - пользователи -->
+        <div class="users-sidebar">
+            <h3>👥 Пользователи онлайн</h3>
+            <div class="users-list" id="usersList"></div>
+        </div>
+
+        <!-- Центральный чат -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h3>💬 Общий чат</h3>
+            </div>
+            <div class="messages-container" id="messagesContainer"></div>
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Написать сообщение...">
+                <input type="file" id="fileInput" accept="image/*,video/*" style="display:none;">
+                <button class="attach-btn" id="attachBtn">📎 Фото/Видео</button>
+                <button class="send-btn" id="sendBtn">📨 Отправить</button>
+            </div>
+        </div>
+
+        <!-- Правый сайдбар - статистика -->
+        <div class="stats-sidebar">
+            <h3>📊 Статистика</h3>
+            <div class="stat-card">
+                <div>👥 Всего:</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div>🟢 Онлайн:</div>
+                <div class="stat-value" id="onlineNow">0</div>
+            </div>
+            <div class="stat-card">
+                <div>⏱️ На сайте:</div>
+                <div class="stat-value" id="onlineTime">0 сек</div>
+            </div>
+            <div class="stat-card">
+                <div>📅 Дата:</div>
+                <div class="stat-value" id="currentDate">—</div>
+            </div>
+            <div class="stat-card">
+                <div>📋 Активность:</div>
+                <div class="activity-log" id="activityLog"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Окно звонка -->
+<div id="callOverlay" class="call-overlay">
+    <div class="call-window">
+        <div class="call-avatar">📞</div>
+        <h2 id="callerName">Входящий звонок...</h2>
+        <p id="callTimer">00:00</p>
+        <button id="answerCallBtn">✅ Ответить</button>
+        <button id="declineCallBtn">❌ Отклонить</button>
+    </div>
+</div>
+
+<!-- Просмотр медиа -->
+<div id="mediaViewer" class="media-viewer">
+    <img id="viewerImage" style="display:none;">
+    <video id="viewerVideo" controls style="display:none;"></video>
+    <button onclick="closeMediaViewer()">✖️</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
