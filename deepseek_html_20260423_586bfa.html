@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ExplosiveWaveforms9366 — Полная соцсеть</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes flyAround {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, -50px) rotate(90deg); }
+            50% { transform: translate(200px, 0) rotate(180deg); }
+            75% { transform: translate(100px, 50px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        @keyframes floatAvatar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes ringCall {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Летающий персонаж */
+        .flying-character {
+            position: fixed;
+            font-size: 3rem;
+            pointer-events: none;
+            z-index: 1000;
+            transition: all 0.1s linear;
+            filter: drop-shadow(0 0 10px #8b5cf6);
+        }
+
+        /* Авторизация */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0f1e, #0f172a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 35px 25px;
+            border-radius: 48px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            animation: fadeIn 0.5s;
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .auth-card button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        /* Основной интерфейс */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: none;
+            padding: 12px;
+        }
+
+        /* Шапка */
+        .header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #1e293b;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .call-btn {
+            background: #ec4899;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .call-btn.ringing {
+            animation: ringCall 0.5s infinite;
+        }
+
+        .fly-toggle {
+            background: #8b5cf6;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            padding: 8px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* Основной layout */
+        .main-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Левый сайдбар - пользователи */
+        .users-sidebar {
+            flex: 0 0 280px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 24px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .users-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #1e293b;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            transition: 0.2s;
+        }
+
+        .user-card:hover {
+            transform: translateX(5px);
+        }
+
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .call-user-btn {
+            background: #8b5cf6;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        /* Центральный чат */
+        .chat-area {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s;
+        }
+
+        .message.my-message {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            animation: floatAvatar 3s infinite;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            background: #1e293b;
+            padding: 10px 15px;
+            border-radius: 20px;
+        }
+
+        .my-message .message-bubble {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+        }
+
+        .message-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            word-break: break-word;
+        }
+
+        .message-media {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 16px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .message-date {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .input-area {
+            padding: 16px;
+            border-top: 1px solid #334155;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 30px;
+            color: white;
+        }
+
+        .attach-btn {
+            background: #334155;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* Правый сайдбар - статистика */
+        .stats-sidebar {
+            flex: 0 0 280px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 24px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card {
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #a78bfa;
+        }
+
+        .activity-log {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            font-size: 0.75rem;
+            padding: 5px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        /* Окно звонка */
+        .call-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20000;
+            flex-direction: column;
+        }
+
+        .call-window {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 50px;
+            text-align: center;
+        }
+
+        .call-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 20px;
+            animation: pulse 1s infinite;
+        }
+
+        .call-window button {
+            margin: 10px;
+            padding: 12px 30px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Медиа просмотр */
+        .media-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 15000;
+        }
+
+        .media-viewer img, .media-viewer video {
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        @media (max-width: 900px) {
+            .users-sidebar, .stats-sidebar {
+                flex: 0 0 100%;
+            }
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- АВТОРИЗАЦИЯ -->
+<div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+        <h2>💥 ExplosiveWaveforms9366</h2>
+        <input type="text" id="loginInput" placeholder="Логин">
+        <input type="password" id="passwordInput" placeholder="Пароль">
+        <button id="loginBtn">🔐 Войти</button>
+        <div style="text-align:center; margin:15px 0;">— или —</div>
+        <input type="text" id="regLogin" placeholder="Новый логин">
+        <input type="text" id="regName" placeholder="Ваше имя">
+        <input type="password" id="regPassword" placeholder="Новый пароль">
+        <button id="registerBtn">📝 Зарегистрироваться</button>
+        <div id="authMessage" style="margin-top:15px; text-align:center;"></div>
+    </div>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div id="app" class="app-container">
+    <div class="header">
+        <div class="logo">💥 ExplosiveWaveforms9366</div>
+        <div class="stats-bar">
+            <div class="stat-item">🕊️ <span id="flyStatus">Летать: Выкл</span></div>
+            <div class="stat-item">📞 <span id="callStatus">Звонок: Готов</span></div>
+            <button class="fly-toggle" id="flyToggleBtn">🕊️ Летать</button>
+            <button class="call-btn" id="globalCallBtn">📞 Позвонить всем</button>
+            <div class="logout-btn" id="logoutBtn">🚪 Выйти</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Левый сайдбар - пользователи -->
+        <div class="users-sidebar">
+            <h3>👥 Пользователи онлайн</h3>
+            <div class="users-list" id="usersList"></div>
+        </div>
+
+        <!-- Центральный чат -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h3>💬 Общий чат</h3>
+            </div>
+            <div class="messages-container" id="messagesContainer"></div>
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Написать сообщение...">
+                <input type="file" id="fileInput" accept="image/*,video/*" style="display:none;">
+                <button class="attach-btn" id="attachBtn">📎 Фото/Видео</button>
+                <button class="send-btn" id="sendBtn">📨 Отправить</button>
+            </div>
+        </div>
+
+        <!-- Правый сайдбар - статистика -->
+        <div class="stats-sidebar">
+            <h3>📊 Статистика</h3>
+            <div class="stat-card">
+                <div>👥 Всего пользователей:</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div>🟢 Сейчас онлайн:</div>
+                <div class="stat-value" id="onlineNow">0</div>
+            </div>
+            <div class="stat-card">
+                <div>⏱️ Время на сайте:</div>
+                <div class="stat-value" id="onlineTime">0 сек</div>
+            </div>
+            <div class="stat-card">
+                <div>📅 Дата / Месяц:</div>
+                <div class="stat-value" id="currentDate">—</div>
+            </div>
+            <div class="stat-card">
+                <div>📋 Активность:</div>
+                <div class="activity-log" id="activityLog"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Окно звонка -->
+<div id="callOverlay" class="call-overlay">
+    <div class="call-window">
+        <div class="call-avatar">📞</div>
+        <h2 id="callerName">Входящий звонок...</h2>
+        <p id="callTimer">00:00</p>
+        <button id="answerCallBtn" style="background:#22c55e;">✅ Ответить</button>
+        <button id="declineCallBtn" style="background:#ef4444;">❌ Отклонить</button>
+    </div>
+</div>
+
+<!-- Просмотр медиа -->
+<div id="mediaViewer" class="media-viewer">
+    <img id="viewerImage" style="display:none;">
+    <video id="viewerVideo" controls style="display:none;"></video>
+    <button onclick="closeMediaViewer()" style="position:absolute; top:20px; right:20px; background:#ef4444; padding:10px 20px;">✖️</button>
+</div>
+
+<script>
+    // ДАННЫЕ
+    const OWNER = { login: "admin", password: "dd22575ddd" };
+    let users = [];
+    let messages = [];
+    let currentUser = null;
+    let onlineUsers = new Set();
+    let userStartTimes = new Map(); // время входа
+    let activityLog = [];
+    let isFlying = false;
+    let flyingElement = null;
+    let flyingPosition = { x: 0, y: 0 };
+    let callActive = false;
+    let callInterval = null;
+    let callSeconds = 0;
+
+    // Загрузка данных
+    function loadData() {
+        const savedUsers = localStorage.getItem('ew_users');
+        if(savedUsers) {
+            users = JSON.parse(savedUsers);
+        } else {
+            users = [
+                { id: 1, login: "admin", name: "👑 Владелец", password: "dd22575ddd", avatar: "👑", isOwner: true },
+                { id: 2, login: "alice", name: "Алиса", password: "123", avatar: "👩", isOwner: false },
+                { id: 3, login: "bob", name: "Боб", password: "123", avatar: "👨", isOwner: false }
+            ];
+        }
+        
+        const savedMessages = localStorage.getItem('ew_messages');
+        if(savedMessages) {
+            messages = JSON.parse(savedMessages);
+        } else {
+            messages = [
+                { id: 1, userId: 1, text: "👑 Добро пожаловать в ExplosiveWaveforms9366!", type: "text", media: "", date: new Date().toISOString() }
+            ];
+        }
+        
+        const savedLog = localStorage.getItem('ew_activity');
+        if(savedLog) {
+            activityLog = JSON.parse(savedLog);
+        }
+    }
+
+    function saveAll() {
+        localStorage.setItem('ew_users', JSON.stringify(users));
+        localStorage.setItem('ew_messages', JSON.stringify(messages));
+        localStorage.setItem('ew_activity', JSON.stringify(activityLog));
+    }
+
+    function addActivity(action) {
+        const entry = { action, time: new Date().toISOString(), userId: currentUser?.id };
+        activityLog.unshift(entry);
+        if(activityLog.length > 50) activityLog.pop();
+        saveAll();
+        renderStats();
+    }
+
+    // Регистрация и вход
+    function register(login, name, password) {
+        if (!login || !password) return { success: false, error: 'Заполните поля!' };
+        if (login === OWNER.login) return { success: false, error: 'Логин занят!' };
+        if (users.find(u => u.login === login)) return { success: false, error: 'Логин уже есть!' };
+        const newId = users.length ? Math.max(...users.map(u => u.id)) + 1 : 4;
+        users.push({ id: newId, login, name: name || login, password, avatar: "👤", isOwner: false });
+        saveAll();
+        addActivity(`📝 Зарегистрировался ${name || login}`);
+        return { success: true, user: users[users.length-1] };
+    }
+
+    function loginUser(login, password) {
+        if(login === OWNER.login && password === OWNER.password) {
+            const owner = users.find(u => u.id === 1);
+            if(owner) return { success: true, user: owner };
+        }
+        const user = users.find(u => u.login === login && u.password === password);
+        if(user) return { success: true, user };
+        return { success: false, error: 'Неверный логин или пароль!' };
+    }
+
+    // Сообщения
+    function sendMessage(text, type, media) {
+        if(!text.trim() && !media) return;
+        messages.push({
+            id: Date.now(),
+            userId: currentUser.id,
+            text: text.trim() || "",
+            type: type || "text",
+            media: media || "",
+            date: new Date().toISOString()
+        });
+        saveAll();
+        renderMessages();
+        addActivity(`💬 ${currentUser.name} написал сообщение`);
+    }
+
+    function getMessages() {
+        return messages.sort((a,b) => new Date(a.date) - new Date(b.date));
+    }
+
+    // Пользователи онлайн
+    function getOnlineUsers() {
+        return users.filter(u => onlineUsers.has(u.id));
+    }
+
+    // Статистика времени
+    function updateOnlineTime() {
+        if(currentUser && userStartTimes.has(currentUser.id)) {
+            const seconds = Math.floor((Date.now() - userStartTimes.get(currentUser.id)) / 1000);
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('onlineTime').innerHTML = `${mins} мин ${secs} сек`;
+        }
+        
+        // Дата
+        const now = new Date();
+        document.getElementById('currentDate').innerHTML = `${now.getDate()} ${getMonthName(now.getMonth())} ${now.getFullYear()}`;
+    }
+
+    function getMonthName(month) {
+        const months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+        return months[month];
+    }
+
+    // Активаность онлайн/оффлайн
+    function updateOnlineStatus() {
+        if(currentUser) {
+            onlineUsers.add(currentUser.id);
+            if(!userStartTimes.has(currentUser.id)) {
+                userStartTimes.set(currentUser.id, Date.now());
+                addActivity(`🟢 ${currentUser.name} зашёл на сайт`);
+            }
+        }
+        
+        setInterval(() => {
+            if(currentUser) onlineUsers.add(currentUser.id);
+            renderUsers();
+            renderStats();
+        }, 5000);
+        
+        setInterval(() => {
+            renderUsers();
+            renderStats();
+            updateOnlineTime();
+        }, 1000);
+    }
+
+    // ЛЕТАНИЕ
+    function startFlying() {
+        if(flyingElement) {
+            flyingElement.remove();
+            flyingElement = null;
+            isFlying = false;
+            document.getElementById('flyStatus').innerHTML = 'Летать: Выкл';
+            addActivity(`🕊️ ${currentUser.name} перестал летать`);
+        } else {
+            isFlying = true;
+            flyingElement = document.createElement('div');
+            flyingElement.className = 'flying-character';
+            flyingElement.innerHTML = currentUser.avatar || '🕊️';
+            flyingElement.style.position = 'fixed';
+            flyingElement.style.bottom = '20px';
+            flyingElement.style.left = '20px';
+            document.body.appendChild(flyingElement);
+            
+            let angle = 0;
+            let radius = 100;
+            let centerX = window.innerWidth / 2;
+            let centerY = window.innerHeight / 2;
+            
+            const flyInterval = setInterval(() => {
+                if(!isFlying || !flyingElement) {
+                    clearInterval(flyInterval);
+                    return;
+                }
+                angle += 0.05;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle * 1.5) * radius;
+                flyingElement.style.left = x + 'px';
+                flyingElement.style.top = y + 'px';
+                flyingElement.style.transform = `rotate(${angle * 180 / Math.PI}deg)`;
+            }, 50);
+            
+            document.getElementById('flyStatus').innerHTML = 'Летать: Вкл';
+            addActivity(`🕊️ ${currentUser.name} начал летать!`);
+        }
+    }
+
+    // ЗВОНОК
+    function startCall(targetUser = null) {
+        if(callActive) return;
+        callActive = true;
+        const overlay = document.getElementById('callOverlay');
+        const callerName = targetUser ? targetUser.name : "Всем пользователям";
+        document.getElementById('callerName').innerHTML = `📞 Звонок от ${callerName}`;
+        overlay.style.display = 'flex';
+        callSeconds = 0;
+        if(callInterval) clearInterval(callInterval);
+        callInterval = setInterval(() => {
+            if(callActive) {
+                callSeconds++;
+                const mins = Math.floor(callSeconds / 60);
+                const secs = callSeconds % 60;
+                document.getElementById('callTimer').innerHTML = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+            }
+        }, 1000);
+        
+        addActivity(`📞 ${currentUser.name} начал звонок`);
+        
+        // Анимация кнопки звонка
+        const callBtn = document.getElementById('globalCallBtn');
+        callBtn.classList.add('ringing');
+    }
+    
+    function answerCall() {
+        document.getElementById('callOverlay').style.display = 'none';
+        if(callInterval) clearInterval(callInterval);
+        addActivity(`✅ ${currentUser.name} ответил на звонок`);
+        alert("📞 Звонок подключен! (Демо-режим)");
+        setTimeout(() => {
+            callActive = false;
+            document.getElementById('globalCallBtn').classList.remove('ringing');
+        }, 1000);
+    }
+    
+    function declineCall() {
+        document.getElementById('callOverlay').style.display = 'none';
+        if(callInterval) clearInterval(callInterval);
+        callActive = false;
+        document.getElementById('globalCallBtn').classList.remove('ringing');
+        addActivity(`❌ ${currentUser.name} отклонил звонок`);
+    }
+
+    // ОТРИСОВКА
+    function renderMessages() {
+        const container = document.getElementById('messagesContainer');
+        const allMessages = getMessages();
+        if(!allMessages.length) {
+            container.innerHTML = '<div style="text-align:center; padding:20px;">💬 Нет сообщений</div>';
+            return;
+        }
+        
+        container.innerHTML = allMessages.map(msg => {
+            const author = users.find(u => u.id === msg.userId);
+            const isMy = msg.userId === currentUser.id;
+            let mediaHtml = '';
+            if(msg.type === 'image' && msg.media) {
+                mediaHtml = `<img src="${msg.media}" class="message-media" onclick="viewMedia('${msg.media}', 'image')">`;
+            } else if(msg.type === 'video' && msg.media) {
+                mediaHtml = `<video src="${msg.media}" class="message-media" controls onclick="event.stopPropagation()"></video>`;
+            }
+            
+            return `
+                <div class="message ${isMy ? 'my-message' : ''}">
+                    <div class="message-avatar">${author?.avatar || '👤'}</div>
+                    <div class="message-bubble">
+                        <div class="message-name">${escapeHtml(author?.name || 'Unknown')} ${author?.isOwner ? '<span class="admin-badge">Владелец</span>' : ''}</div>
+                        <div class="message-text">${escapeHtml(msg.text)}</div>
+                        ${mediaHtml}
+                        <div class="message-date">${new Date(msg.date).toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function renderUsers() {
+        const container = document.getElementById('usersList');
+        const online = getOnlineUsers();
+        document.getElementById('onlineNow').innerHTML = online.length;
+        
+        container.innerHTML = online.map(u => `
+            <div class="user-card">
+                <div>
+                    <span class="online-dot"></span>
+                    <span>${escapeHtml(u.name)} ${u.isOwner ? '<span class="admin-badge">Вл</span>' : ''}</span>
+                </div>
+                ${u.id !== currentUser.id ? `<button class="call-user-btn" onclick="callUser(${u.id})">📞</button>` : ''}
+            </div>
+        `).join('');
+    }
+
+    function renderStats() {
+        document.getElementById('totalUsers').innerHTML = users.length;
+        document.getElementById('onlineNow').innerHTML = getOnlineUsers().length;
+        
+        const logContainer = document.getElementById('activityLog');
+        logContainer.innerHTML = activityLog.slice(0, 15).map(log => `
+            <div class="activity-item">${new Date(log.time).toLocaleTimeString()} - ${escapeHtml(log.action)}</div>
+        `).join('');
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+    }
+
+    // Фото и видео загрузка
+    function uploadFile(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const type = file.type.startsWith('image/') ? 'image' : 'video';
+                resolve({ type, data: e.target.result });
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Медиа просмотр
+    window.viewMedia = function(src, type) {
+        const viewer = document.getElementById('mediaViewer');
+        const img = document.getElementById('viewerImage');
+        const video = document.getElementById('viewerVideo');
+        if(type === 'image') {
+            img.style.display = 'block';
+            video.style.display = 'none';
+            img.src = src;
+        } else {
+            img.style.display = 'none';
+            video.style.display = 'block';
+            video.src = src;
+            video.load();
+        }
+        viewer.style.display = 'flex';
+    };
+    
+    window.closeMediaViewer = function() {
+        document.getElementById('mediaViewer').style.display = 'none';
+        const video = document.getElementById('viewerVideo');
+        video.pause();
+    };
+
+    window.callUser = function(userId) {
+        const user = users.find(u => u.id === userId);
+        if(user) startCall(user);
+    };
+
+    function logout() {
+        if(currentUser) {
+            onlineUsers.delete(currentUser.id);
+            addActivity(`🔴 ${currentUser.name} вышел из сайта`);
+        }
+        if(flyingElement) {
+            flyingElement.remove();
+            flyingElement = null;
+        }
+        currentUser = null;
+        localStorage.removeItem('ew_currentUser');
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('authOverlay').style.display = 'flex';
+    }
+
+    function startApp() {
+        document.getElementById('authOverlay').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        onlineUsers.add(currentUser.id);
+        if(!userStartTimes.has(currentUser.id)) {
+            userStartTimes.set(currentUser.id, Date.now());
+        }
+        renderMessages();
+        renderUsers();
+        renderStats();
+        updateOnlineStatus();
+        addActivity(`🟢 ${currentUser.name} зашёл на сайт`);
+    }
+
+    // СОБЫТИЯ
+    document.getElementById('loginBtn').onclick = () => {
+        const result = loginUser(document.getElementById('loginInput').value.trim(), document.getElementById('passwordInput').value.trim());
+        const msgDiv = document.getElementById('authMessage');
+        if(result.success) {
+            msgDiv.innerHTML = '<span style="color:#22c55e;">✅ Успешно!</span>';
+            currentUser = result.user;
+            localStorage.setItem('ew_currentUser', JSON.stringify({ id: currentUser.id }));
+            setTimeout(startApp, 500);
+        } else {
+            msgDiv.innerHTML = `<span style="color:#ef4444;">❌ ${result.error}</span>`;
+        }
+    };
+
+    document.getElementById('registerBtn').onclick = () => {
+        const result = register(
+            document.getElementById('regLogin').value.trim(),
+            document.getElementById('regName').value.trim(),
+            document.getElementById('regPassword').value.trim()
+        );
+        const msgDiv = document.getElementById('authMessage');
+        if(result.success) {
+            msgDiv.innerHTML = '<span style="color:#22c55e;">✅ Регистрация успешна! Войдите.</span>';
+        } else {
+            msgDiv.innerHTML = `<span style="color:#ef4444;">❌ ${result.error}</span>`;
+        }
+    };
+
+    document.getElementById('sendBtn').onclick = () => {
+        const input = document.getElementById('messageInput');
+        if(input.value.trim()) {
+            sendMessage(input.value, "text", "");
+            input.value = '';
+        }
+    };
+
+    document.getElementById('messageInput').onkeypress = (e) => {
+        if(e.key === 'Enter') document.getElementById('sendBtn').click();
+    };
+
+    document.getElementById('attachBtn').onclick = () => {
+        document.getElementById('fileInput').click();
+    };
+
+    document.getElementById('fileInput').onchange = async (e) => {
+        const file = e.target.files[0];
+        if(file) {
+            const result = await uploadFile(file);
+            sendMessage("", result.type, result.data);
+        }
+        e.target.value = '';
+    };
+
+    document.getElementById('flyToggleBtn').onclick = startFlying;
+    document.getElementById('globalCallBtn').onclick = () => startCall();
+    document.getElementById('answerCallBtn').onclick = answerCall;
+    document.getElementById('declineCallBtn').onclick = declineCall;
+    document.getElementById('logoutBtn').onclick = logout;
+
+    // ЗАПУСК
+    loadData();
+    const saved = localStorage.getItem('ew_currentUser');
+    if(saved) {
+        const { id } = JSON.parse(saved);
+        currentUser = users.find(u => u.id === id);
+        if(currentUser) startApp();
+        else { document.getElementById('app').style.display = 'none'; document.getElementById('authOverlay').style.display = 'flex'; }
+    } else {
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('authOverlay').style.display = 'flex';
+    }
+</script>
+</body>
+</html>
